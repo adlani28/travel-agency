@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}حجز رحلة - {{ trip.title }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="fas fa-ticket-alt ms-2"></i>حجز رحلة</h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <h5 class="fw-bold">{{ trip.title }}</h5>
+                        <p class="mb-1"><i class="fas fa-map-marker-alt ms-1"></i> {{ trip.destination }}</p>
+                        <p class="mb-1"><i class="fas fa-calendar ms-1"></i> {{ trip.start_date.strftime('%Y/%m/%d') }}
+                            - {{ trip.end_date.strftime('%Y/%m/%d') }}</p>
+                        <p class="mb-0"><i class="fas fa-money-bill ms-1"></i> <strong>{{ "{:,.0f}".format(trip.price)
+                                }} دج</strong> للشخص الواحد</p>
+                    </div>
+
+                    <form method="POST" action="{{ url_for('bookings.create', trip_id=trip.id) }}">
+                        <div class="form-group mb-3">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-users ms-2"></i>عدد الركاب
+                            </label>
+                            <input type="number" name="num_passengers" class="form-control" min="1"
+                                max="{{ trip.available_seats }}" value="1" required>
+                            <small class="text-muted">المقاعد المتاحة: {{ trip.available_seats }}</small>
+                        </div>
+
+                        <div class="form-group mb-4">
+                            <label class="form-label fw-bold">
+                                <i class="fas fa-comment ms-2"></i>طلبات خاصة (اختياري)
+                            </label>
+                            <textarea name="special_requests" class="form-control" rows="4"
+                                placeholder="مثال: نحتاج غرف متجاورة، نظام غذائي خاص، إلخ..."></textarea>
+                        </div>
+
+                        <div class="alert alert-warning">
+                            <i class="fas fa-info-circle ms-1"></i>
+                            <strong>ملاحظة:</strong> سيتم مراجعة طلب الحجز من قبل فريقنا. سنتواصل معك خلال 24 ساعة
+                            لتأكيد الحجز وترتيبات الدفع.
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg flex-grow-1">
+                                <i class="fas fa-check ms-2"></i>تأكيد الحجز
+                            </button>
+                            <a href="{{ url_for('main.trip_detail', trip_id=trip.id) }}"
+                                class="btn btn-outline-secondary btn-lg">
+                                <i class="fas fa-times ms-1"></i>إلغاء
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

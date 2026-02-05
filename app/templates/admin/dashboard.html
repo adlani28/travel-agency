@@ -1,0 +1,98 @@
+{% extends "admin/base.html" %}
+
+{% block admin_content %}
+<h2 class="fw-bold mb-3">لوحة التحكم الرئيسية</h2>
+<p class="text-muted mb-4">
+    مرحباً {{ current_user.full_name or current_user.username }}، إليك ملخص النظام:
+</p>
+
+<div class="row g-3 mb-4">
+
+    <!-- المستخدمون -->
+    <div class="col-md-3">
+        <a href="{{ url_for('admin.users') }}" class="text-decoration-none text-dark">
+            <div class="card text-center shadow-sm p-3 h-100 dashboard-card">
+                <i class="fas fa-users fa-2x text-primary mb-2"></i>
+                <h6>المستخدمون</h6>
+                <strong>{{ stats.total_users }}</strong>
+            </div>
+        </a>
+    </div>
+
+    <!-- الرحلات -->
+    <div class="col-md-3">
+        <a href="{{ url_for('admin.trips') }}" class="text-decoration-none text-dark">
+            <div class="card text-center shadow-sm p-3 h-100 dashboard-card">
+                <i class="fas fa-plane fa-2x text-success mb-2"></i>
+                <h6>الرحلات</h6>
+                <strong>{{ stats.total_trips }}</strong>
+            </div>
+        </a>
+    </div>
+
+    <!-- الحجوزات -->
+    <div class="col-md-3">
+        <a href="{{ url_for('admin.bookings') }}" class="text-decoration-none text-dark">
+            <div class="card text-center shadow-sm p-3 h-100 dashboard-card">
+                <i class="fas fa-ticket-alt fa-2x text-warning mb-2"></i>
+                <h6>الحجوزات</h6>
+                <strong>{{ stats.total_bookings }}</strong>
+            </div>
+        </a>
+    </div>
+
+    <!-- قيد الانتظار -->
+    <div class="col-md-3">
+        <a href="{{ url_for('admin.bookings') }}" class="text-decoration-none text-dark">
+            <div class="card text-center shadow-sm p-3 h-100 dashboard-card">
+                <i class="fas fa-clock fa-2x text-danger mb-2"></i>
+                <h6>قيد الانتظار</h6>
+                <strong>{{ stats.pending_bookings }}</strong>
+            </div>
+        </a>
+    </div>
+
+</div>
+
+<h5 class="fw-bold mb-3">أحدث الحجوزات</h5>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>#</th>
+                <th>العميل</th>
+                <th>الرحلة</th>
+                <th>عدد الركاب</th>
+                <th>المبلغ</th>
+                <th>الحالة</th>
+                <th>التاريخ</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for b in recent_bookings %}
+            <tr>
+                <td>{{ b.id }}</td>
+                <td>
+                    {{ booking.customer.full_name if booking.customer else booking.customer_name }}
+                </td>
+                <td>{{ b.trip.title }}</td>
+                <td>{{ b.num_passengers }}</td>
+                <td>{{ b.total_price }} دج</td>
+                <td>
+                    <span class="badge bg-{{ 
+                        'warning' if b.status=='pending' 
+                        else 'success' if b.status=='confirmed' 
+                        else 'danger' if b.status=='rejected' 
+                        else 'secondary' }}">
+                        {{ b.status }}
+                    </span>
+                </td>
+                <td>{{ b.booking_date.strftime('%Y-%m-%d') }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

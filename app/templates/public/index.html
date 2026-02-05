@@ -1,0 +1,256 @@
+{% extends "base.html" %}
+
+{% block title %}الرئيسية - وكالة السفر{% endblock %}
+
+{% block content %}
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+    <div class="container">
+        <a class="navbar-brand fw-bold fs-3" href="{{ url_for('main.index') }}">
+            <i class="fas fa-plane-departure ms-2"></i>
+            <span
+                style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                وكالة السفر
+            </span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('main.index') }}">الرئيسية</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('main.trips') }}">الرحلات</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('main.about') }}">من نحن</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('main.contact') }}">اتصل بنا</a>
+                </li>
+            </ul>
+            <ul class="navbar-nav">
+                {% if current_user.is_authenticated %}
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
+                        data-bs-toggle="dropdown">
+                        <i class="fas fa-user-circle ms-1"></i>
+                        {{ current_user.full_name or current_user.username }}
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        {% if current_user.role == 'admin' %}
+                        <li><a class="dropdown-item" href="{{ url_for('admin.dashboard') }}">
+                                <i class="fas fa-tachometer-alt ms-2"></i>لوحة التحكم
+                            </a></li>
+                        {% elif current_user.role == 'staff' %}
+                        <li><a class="dropdown-item" href="{{ url_for('staff.dashboard') }}">
+                                <i class="fas fa-tachometer-alt ms-2"></i>لوحة التحكم
+                            </a></li>
+                        {% else %}
+                        <li><a class="dropdown-item" href="{{ url_for('main.customer_dashboard') }}">
+                                <i class="fas fa-tachometer-alt ms-2"></i>حجوزاتي
+                            </a></li>
+                        {% endif %}
+                        <li><a class="dropdown-item" href="{{ url_for('main.profile') }}">
+                                <i class="fas fa-user ms-2"></i>الملف الشخصي
+                            </a></li>
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+                        <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}">
+                                <i class="fas fa-sign-out-alt ms-2"></i>تسجيل الخروج
+                            </a></li>
+                    </ul>
+                </li>
+                {% else %}
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ url_for('auth.login') }}">
+                        <i class="fas fa-sign-in-alt ms-1"></i>دخول
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="btn btn-primary btn-sm" href="{{ url_for('auth.register') }}">
+                        <i class="fas fa-user-plus ms-1"></i>تسجيل
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Hero Section -->
+<section class="py-5" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 500px;">
+    <div class="container">
+        <div class="row align-items-center text-white">
+            <div class="col-lg-6">
+                <h1 class="display-3 fw-bold mb-4">اكتشف العالم معنا</h1>
+                <p class="lead mb-4">نقدم أفضل برامج السفر والعمرة والحج بأسعار منافسة وخدمة متميزة</p>
+                <div class="d-flex gap-3">
+                    <a href="{{ url_for('main.trips') }}" class="btn btn-light btn-lg">
+                        <i class="fas fa-search ms-2"></i>تصفح الرحلات
+                    </a>
+                    {% if not current_user.is_authenticated %}
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-user-plus ms-2"></i>سجل الآن
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-6 text-center">
+                <i class="fas fa-globe fa-10x opacity-25"></i>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Trips -->
+<section class="py-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold">الرحلات المميزة</h2>
+            <p class="text-muted">اختر من بين أفضل عروضنا</p>
+        </div>
+
+        {% if trips %}
+        <div class="row g-4">
+            {% for trip in trips %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 border-0 shadow-sm"
+                    style="border-radius: 1rem; overflow: hidden; transition: transform 0.3s;">
+                    {% if trip.image_url %}
+                    <img src="{{ trip.image_url }}" class="card-img-top" style="height: 200px; object-fit: cover;"
+                        alt="{{ trip.title }}">
+                    {% else %}
+                    <div class="bg-gradient text-white d-flex align-items-center justify-content-center"
+                        style="height: 200px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                        <i class="fas fa-image fa-3x opacity-50"></i>
+                    </div>
+                    {% endif %}
+
+                    <div class="card-body">
+                        <div class="mb-2">
+                            {% if trip.trip_type == 'hajj' %}
+                            <span class="badge" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                                <i class="fas fa-kaaba ms-1"></i>حج
+                            </span>
+                            {% elif trip.trip_type == 'umrah' %}
+                            <span class="badge" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                                <i class="fas fa-mosque ms-1"></i>عمرة
+                            </span>
+                            {% else %}
+                            <span class="badge" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+                                <i class="fas fa-plane ms-1"></i>سياحة
+                            </span>
+                            {% endif %}
+                        </div>
+
+                        <h5 class="card-title fw-bold">{{ trip.title }}</h5>
+                        <p class="card-text text-muted small">
+                            <i class="fas fa-map-marker-alt ms-1"></i>{{ trip.destination }}
+                        </p>
+                        <p class="card-text text-muted small">
+                            <i class="fas fa-calendar ms-1"></i>
+                            {{ trip.start_date.strftime('%Y/%m/%d') }} - {{ trip.end_date.strftime('%Y/%m/%d') }}
+                        </p>
+                        <p class="card-text text-muted small">
+                            <i class="fas fa-chair ms-1"></i>
+                            {{ trip.available_seats }} مقعد متاح
+                        </p>
+
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <div>
+                                <span class="h4 fw-bold text-primary mb-0">{{ trip.price }} دج</span>
+                                <small class="text-muted d-block">للشخص الواحد</small>
+                            </div>
+                            <a href="{{ url_for('main.trip_detail', trip_id=trip.id) }}" class="btn btn-primary">
+                                <i class="fas fa-info-circle ms-1"></i>التفاصيل
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-plane-slash fa-4x text-muted mb-3"></i>
+            <p class="text-muted">لا توجد رحلات متاحة حالياً</p>
+        </div>
+        {% endif %}
+
+        <div class="text-center mt-5">
+            <a href="{{ url_for('main.trips') }}" class="btn btn-outline-primary btn-lg">
+                <i class="fas fa-list ms-2"></i>عرض جميع الرحلات
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Features -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-4 text-center">
+                <div class="p-4">
+                    <div class="mb-3">
+                        <i class="fas fa-shield-alt fa-3x text-primary"></i>
+                    </div>
+                    <h5 class="fw-bold">موثوقية عالية</h5>
+                    <p class="text-muted">نضمن لك رحلة آمنة ومريحة</p>
+                </div>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="p-4">
+                    <div class="mb-3">
+                        <i class="fas fa-dollar-sign fa-3x text-success"></i>
+                    </div>
+                    <h5 class="fw-bold">أسعار منافسة</h5>
+                    <p class="text-muted">أفضل الأسعار في السوق</p>
+                </div>
+            </div>
+            <div class="col-md-4 text-center">
+                <div class="p-4">
+                    <div class="mb-3">
+                        <i class="fas fa-headset fa-3x text-info"></i>
+                    </div>
+                    <h5 class="fw-bold">دعم 24/7</h5>
+                    <p class="text-muted">فريقنا جاهز لمساعدتك دائماً</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="bg-dark text-white py-4">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-6">
+                <h5 class="fw-bold mb-3">وكالة السفر</h5>
+                <p class="text-muted">نقدم أفضل خدمات السفر والسياحة والعمرة والحج</p>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <h5 class="fw-bold mb-3">تواصل معنا</h5>
+                <p class="text-muted">
+                    <i class="fas fa-phone ms-2"></i>+213 XXX XXX XXX<br>
+                    <i class="fas fa-envelope ms-2"></i>info@travelagency.dz
+                </p>
+            </div>
+        </div>
+        <hr class="my-4 bg-secondary">
+        <div class="text-center text-muted">
+            <p class="mb-0">&copy; 2026 وكالة السفر. جميع الحقوق محفوظة.</p>
+        </div>
+    </div>
+</footer>
+
+<style>
+    .card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15) !important;
+    }
+</style>
+{% endblock %}

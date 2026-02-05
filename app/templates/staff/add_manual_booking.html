@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}حجز يدوي{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <h3 class="fw-bold mb-3">📝 حجز رحلة لزبون غير مسجل</h3>
+
+    <form method="POST" class="card p-4">
+
+        <h5 class="mb-3">معلومات الزبون</h5>
+
+        <input class="form-control mb-2" name="name" placeholder="الاسم الكامل" required>
+        <input class="form-control mb-2" name="phone" placeholder="رقم الهاتف" required>
+        <input class="form-control mb-3" name="email" placeholder="البريد الإلكتروني">
+
+        <h5 class="mb-3">معلومات الرحلة</h5>
+
+        <select name="trip_id" class="form-select mb-2" required>
+            {% for trip in trips %}
+            <option value="{{ trip.id }}">
+                {{ trip.title }} - {{ trip.destination }}
+            </option>
+            {% endfor %}
+        </select>
+
+        <input type="number" class="form-control mb-2" name="num_passengers" placeholder="عدد الركاب" required>
+
+        <input type="number" class="form-control mb-3" name="total_price" placeholder="السعر الإجمالي" required>
+
+        <button class="btn btn-success w-100">✔ تسجيل الحجز</button>
+    </form>
+
+</div>
+{% endblock %}

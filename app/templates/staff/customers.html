@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block title %}لوحة تحكم الموظف{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h4 class="fw-bold mb-0">
+                <i class="fas fa-user-tie ms-2"></i>
+                لوحة الموظف
+            </h4>
+            <small class="text-muted">{{ current_user.full_name or current_user.username }}</small>
+        </div>
+
+        <ul class="sidebar-menu">
+            <li><a href="{{ url_for('staff.dashboard') }}" class="active">
+                    <i class="fas fa-tachometer-alt"></i>الرئيسية
+                </a></li>
+            <li><a href="{{ url_for('staff.trips') }}">
+                    <i class="fas fa-plane"></i>الرحلات
+                </a></li>
+            <li><a href="{{ url_for('staff.bookings') }}">
+                    <i class="fas fa-ticket-alt"></i>الحجوزات
+                </a></li>
+            <li><a href="{{ url_for('staff.customers') }}">
+                    <i class="fas fa-users"></i>العملاء
+                </a></li>
+            <li>
+                <hr>
+            </li>
+            <li><a href="{{ url_for('main.profile') }}">
+                    <i class="fas fa-user"></i>الملف الشخصي
+                </a></li>
+            <li><a href="{{ url_for('auth.logout') }}">
+                    <i class="fas fa-sign-out-alt"></i>تسجيل الخروج
+                </a></li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="mb-4">
+            <h2 class="fw-bold">لوحة تحكم الموظف</h2>
+            <p class="text-muted">مرحباً {{ current_user.full_name or current_user.username }}، إليك ملخص النظام</p>
+
+            <!-- Stats -->
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h5>الحجوزات المعلقة</h5>
+                            <div class="stat-value text-warning">{{ stats.pending_count }}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h5>إجمالي الحجوزات</h5>
+                            <div class="stat-value text-primary">{{ stats.total_bookings }}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card text-center">
+                        <div class="card-body">
+                            <h5>الرحلات النشطة</h5>
+                            <div class="stat-value text-success">{{ stats.active_trips }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Bookings -->
+            <div class="card mt-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-clock ms-2"></i>
+                        أحدث الحجوزات
+                    </h5>
+                    <a href="{{ url_for('staff.bookings') }}" class="btn btn-sm btn-primary">
+                        عرض الكل
+                    </a>
+                </div>
+                <div class="card-body p-0">
+                    {% if recent_bookings %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>رقم الحجز</th>
+                                    <th>العميل</th>
+                                    <th>الرحلة</th>
+                                    <th>عدد الركاب</th>
+                                    <th>المبلغ</th>
+                                    <th>الحالة</th>
+                                    <th>التاريخ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for booking in recent_bookings %}
+                                <tr>
+                                    <td><strong>#{{ booking.id }}</strong></td>
+                                    <td>{{ booking.customer.full_name or booking.customer.username }}</td>
+                                    <td>{{ booking.trip.title[:30] }}...</td>
+                                    <td>{{ booking.num_passengers }}</td>
+                                    <td>{{ booking.total_price }} دج</td>
+                                    <td>
+                                        {% if booking.status == 'pending' %}<span class="badge badge-warning">قيد
+                                            الانتظار</span>
+                                        {% elif booking.status == 'confirmed' %}<span
+                                            class="badge badge-success">مؤكد</span>
+                                        {% elif booking.status == 'rejected' %}<span
+                                            class="badge badge-danger">مرفوض</span>
+                                        {% elif booking.status == 'cancelled' %}<span
+                                            class="badge badge-secondary">ملغي</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ booking.booking_date.strftime('%Y/%m/%d') }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">لا توجد حجوزات بعد</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="row mt-4">
+                <div class="col-md-6">
+                    <a href="{{ url_for('staff.add_trip') }}" class="card text-decoration-none">
+                        <div class="card-body text-center">
+                            <i class="fas fa-plus-circle fa-3x text-primary mb-3"></i>
+                            <h5 class="fw-bold">إضافة رحلة جديدة</h5>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-6">
+                    <a href="{{ url_for('staff.bookings', status='pending') }}" class="card text-decoration-none">
+                        <div class="card-body text-center">
+                            <i class="fas fa-tasks fa-3x text-warning mb-3"></i>
+                            <h5 class="fw-bold">مراجعة الحجوزات</h5>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

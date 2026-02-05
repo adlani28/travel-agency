@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}الرحلات المتاحة{% endblock %}
+
+{% block content %}
+<!-- Navbar (same as index) -->
+<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+    <div class="container">
+        <a class="navbar-brand fw-bold fs-3" href="{{ url_for('main.index') }}">
+            <i class="fas fa-plane-departure ms-2"></i>
+            <span
+                style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                وكالة السفر
+            </span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('main.index') }}">الرئيسية</a></li>
+                <li class="nav-item"><a class="nav-link active" href="{{ url_for('main.trips') }}">الرحلات</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('main.about') }}">من نحن</a></li>
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('main.contact') }}">اتصل بنا</a></li>
+            </ul>
+            <ul class="navbar-nav">
+                {% if current_user.is_authenticated %}
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.logout') }}">تسجيل الخروج</a></li>
+                {% else %}
+                <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.login') }}">دخول</a></li>
+                <li class="nav-item"><a class="btn btn-primary btn-sm" href="{{ url_for('auth.register') }}">تسجيل</a>
+                </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <h1 class="display-4 fw-bold">تصفح الرحلات</h1>
+        <p class="text-muted">اختر رحلتك المثالية من بين عروضنا المتنوعة</p>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="text-center mb-4">
+        <div class="btn-group" role="group">
+            <a href="{{ url_for('main.trips', type='all') }}"
+                class="btn {% if current_type == 'all' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                <i class="fas fa-globe ms-1"></i>الكل
+            </a>
+            <a href="{{ url_for('main.trips', type='hajj') }}"
+                class="btn {% if current_type == 'hajj' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                <i class="fas fa-kaaba ms-1"></i>الحج
+            </a>
+            <a href="{{ url_for('main.trips', type='umrah') }}"
+                class="btn {% if current_type == 'umrah' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                <i class="fas fa-mosque ms-1"></i>العمرة
+            </a>
+            <a href="{{ url_for('main.trips', type='tourism') }}"
+                class="btn {% if current_type == 'tourism' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                <i class="fas fa-plane ms-1"></i>السياحة
+            </a>
+        </div>
+    </div>
+
+    <!-- Trips Grid -->
+    {% if trips %}
+    <div class="row g-4">
+        {% for trip in trips %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 border-0 shadow-sm" style="border-radius: 1rem; overflow: hidden;">
+                {% if trip.image_url %}
+                <img src="{{ trip.image_url }}" class="card-img-top" style="height: 220px; object-fit: cover;"
+                    alt="{{ trip.title }}">
+                {% else %}
+                <div class="text-white d-flex align-items-center justify-content-center"
+                    style="height: 220px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <i class="fas fa-image fa-4x opacity-50"></i>
+                </div>
+                {% endif %}
+
+                <div class="card-body">
+                    <div class="mb-2">
+                        {% if trip.trip_type == 'hajj' %}
+                        <span class="badge" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                            <i class="fas fa-kaaba ms-1"></i>حج
+                        </span>
+                        {% elif trip.trip_type == 'umrah' %}
+                        <span class="badge" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                            <i class="fas fa-mosque ms-1"></i>عمرة
+                        </span>
+                        {% else %}
+                        <span class="badge" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+                            <i class="fas fa-plane ms-1"></i>سياحة
+                        </span>
+                        {% endif %}
+
+                        {% if trip.hotel_rating %}
+                        <span class="badge bg-warning text-dark me-1">
+                            {% for i in range(trip.hotel_rating) %}⭐{% endfor %}
+                        </span>
+                        {% endif %}
+                    </div>
+
+                    <h5 class="card-title fw-bold">{{ trip.title }}</h5>
+                    <p class="card-text text-muted small">{{ trip.description[:100] }}...</p>
+
+                    <div class="mb-2">
+                        <small class="text-muted d-block">
+                            <i class="fas fa-map-marker-alt ms-1 text-danger"></i>
+                            {{ trip.destination }}
+                        </small>
+                        <small class="text-muted d-block">
+                            <i class="fas fa-calendar ms-1 text-primary"></i>
+                            {{ trip.start_date.strftime('%Y/%m/%d') }} - {{ trip.end_date.strftime('%Y/%m/%d') }}
+                        </small>
+                        <small class="text-muted d-block">
+                            <i class="fas fa-clock ms-1 text-info"></i>
+                            {{ trip.duration_days }} أيام
+                        </small>
+                        {% if trip.hotel_name %}
+                        <small class="text-muted d-block">
+                            <i class="fas fa-hotel ms-1 text-success"></i>
+                            {{ trip.hotel_name }}
+                        </small>
+                        {% endif %}
+                        <small
+                            class="d-block {% if trip.available_seats > 10 %}text-success{% elif trip.available_seats > 0 %}text-warning{% else %}text-danger{% endif %}">
+                            <i class="fas fa-chair ms-1"></i>
+                            {{ trip.available_seats }} مقعد متاح
+                        </small>
+                    </div>
+
+                    <hr>
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="h4 fw-bold text-primary mb-0">{{ "{:,.0f}".format(trip.price) }} دج</span>
+                            <small class="text-muted d-block">للشخص الواحد</small>
+                        </div>
+                        <a href="{{ url_for('main.trip_detail', trip_id=trip.id) }}" class="btn btn-primary">
+                            <i class="fas fa-arrow-left ms-1"></i>التفاصيل
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <i class="fas fa-search fa-4x text-muted mb-3"></i>
+        <h4 class="text-muted">لا توجد رحلات متاحة في هذه الفئة</h4>
+        <a href="{{ url_for('main.trips', type='all') }}" class="btn btn-primary mt-3">
+            عرض جميع الرحلات
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15) !important;
+        transition: all 0.3s ease;
+    }
+</style>
+{% endblock %}

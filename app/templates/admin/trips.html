@@ -1,0 +1,46 @@
+{% extends "admin/base.html" %}
+
+{% block admin_content %}
+<h2 class="fw-bold mb-3">إدارة الرحلات</h2>
+<a href="{{ url_for('admin.add_trip') }}" class="btn btn-primary mb-3"><i class="fas fa-plus-circle"></i> إضافة رحلة
+    جديدة</a>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>#</th>
+                <th>عنوان الرحلة</th>
+                <th>الوجهة</th>
+                <th>التاريخ</th>
+                <th>المقاعد المتاحة</th>
+                <th>الحالة</th>
+                <th>إجراءات</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for trip in trips %}
+            <tr>
+                <td>{{ trip.id }}</td>
+                <td>{{ trip.title }}</td>
+                <td>{{ trip.destination }}</td>
+                <td>{{ trip.start_date.strftime('%Y-%m-%d') }} → {{ trip.end_date.strftime('%Y-%m-%d') }}</td>
+                <td>{{ trip.available_seats }}/{{ trip.total_seats }}</td>
+                <td>
+                    <span class="badge bg-{{ 'success' if trip.is_active else 'secondary' }}">
+                        {{ 'نشطة' if trip.is_active else 'غير نشطة' }}
+                    </span>
+                </td>
+                <td>
+                    <a href="{{ url_for('admin.edit_trip', trip_id=trip.id) }}"
+                        class="btn btn-sm btn-outline-primary"><i class="fas fa-edit"></i></a>
+                    <form action="{{ url_for('admin.delete_trip', trip_id=trip.id) }}" method="POST" class="d-inline">
+                        <button class="btn btn-sm btn-outline-danger"><i class="fas fa-trash"></i></button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

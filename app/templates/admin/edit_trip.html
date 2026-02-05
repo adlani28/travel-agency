@@ -1,0 +1,74 @@
+{% extends "admin/base.html" %}
+
+{% block admin_content %}
+<h2 class="fw-bold mb-3">تعديل الرحلة</h2>
+
+<form method="POST" enctype="multipart/form-data" class="bg-white p-4 shadow-sm rounded">
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label class="form-label">عنوان الرحلة</label>
+            <input type="text" name="title" class="form-control" value="{{ trip.title }}" required>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">الوجهة</label>
+            <input type="text" name="destination" class="form-control" value="{{ trip.destination }}" required>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">نوع الرحلة</label>
+            <select name="trip_type" class="form-select">
+                <option value="Umrah" {% if trip.trip_type=='Umrah' %}selected{% endif %}>عمرة</option>
+                <option value="Hajj" {% if trip.trip_type=='Hajj' %}selected{% endif %}>حج</option>
+                <option value="Other" {% if trip.trip_type=='Other' %}selected{% endif %}>أخرى</option>
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">المبلغ (دج)</label>
+            <input type="number" name="price" class="form-control" value="{{ trip.price }}" required>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">تاريخ البدء</label>
+            <input type="date" name="start_date" class="form-control" value="{{ trip.start_date }}">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">تاريخ الانتهاء</label>
+            <input type="date" name="end_date" class="form-control" value="{{ trip.end_date }}">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">عدد المقاعد</label>
+            <input type="number" name="total_seats" class="form-control" value="{{ trip.total_seats }}">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">اسم الفندق</label>
+            <input type="text" name="hotel_name" class="form-control" value="{{ trip.hotel_name }}">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">تصنيف الفندق</label>
+            <input type="number" name="hotel_rating" class="form-control" value="{{ trip.hotel_rating }}" min="1"
+                max="5">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">صورة الرحلة</label>
+            <input type="file" name="image" class="form-control">
+            {% if trip.image_url %}
+            <img src="{{ trip.image_url }}" alt="Trip Image" class="img-thumbnail mt-2" style="height:100px;">
+            {% endif %}
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">وصف الرحلة</label>
+            <textarea name="description" class="form-control" required>
+                {{ trip.description if trip else '' }}
+            </textarea>
+        </div>
+        <div class="col-md-6">
+            <div class="form-check mt-4">
+                <input type="checkbox" name="is_active" class="form-check-input" id="activeCheck" {% if trip.is_active
+                    %}checked{% endif %}>
+                <label class="form-check-label" for="activeCheck">نشطة</label>
+            </div>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary mt-3"><i class="fas fa-save"></i> حفظ التعديلات</button>
+</form>
+{% endblock %}

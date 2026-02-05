@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}إدارة الحجوزات{% endblock %}
+
+{% block content %}
+<h2 class="fw-bold mb-3">إدارة الحجوزات</h2>
+
+<table class="table table-hover align-middle">
+    <thead class="table-dark">
+        <tr>
+            <th>#</th>
+            <th>العميل</th>
+            <th>الرحلة</th>
+            <th>الركاب</th>
+            <th>السعر</th>
+            <th>الحالة</th>
+            <th>تحديث</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for booking in bookings %}
+        <tr>
+            <td>
+                <a href="{{ url_for('staff.booking_detail', booking_id=booking.id) }}">
+                    {{ booking.id }}
+                </a>
+            </td>
+
+            <td>
+                <a href="{{ url_for('staff.customer_detail', user_id=booking.customer.id) }}">
+
+                    {{ booking.customer.full_name if booking.customer else booking.customer_name }}
+
+                </a>
+            </td>
+
+            <td>{{ booking.trip.title }}</td>
+            <td>{{ booking.num_passengers }}</td>
+            <td>{{ booking.total_price }} دج</td>
+
+            <td>
+                <span class="badge bg-secondary">{{ booking.status }}</span>
+            </td>
+
+            <td>
+                <form method="POST" action="{{ url_for('staff.update_booking', booking_id=booking.id) }}">
+                    <select name="status" class="form-select form-select-sm mb-1">
+                        <option value="pending" {% if booking.status=='pending' %}selected{% endif %}>قيد الانتظار
+                        </option>
+                        <option value="confirmed" {% if booking.status=='confirmed' %}selected{% endif %}>مؤكد</option>
+                        <option value="rejected" {% if booking.status=='rejected' %}selected{% endif %}>مرفوض</option>
+                        <option value="cancelled" {% if booking.status=='cancelled' %}selected{% endif %}>ملغي</option>
+                    </select>
+                    <button class="btn btn-sm btn-primary w-100">حفظ</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

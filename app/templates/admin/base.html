@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}لوحة الإدارة{% endblock %}
+
+{% block content %}
+<div class="dashboard-container d-flex">
+
+    <!-- Sidebar -->
+    <div class="sidebar bg-dark text-white p-3">
+        <div class="sidebar-header mb-4 text-center">
+            <i class="fas fa-user-shield fa-2x mb-1"></i>
+            <h6 class="fw-bold text-white">لوحة الإدارة</h6>
+            <small>{{ current_user.full_name or current_user.username }}</small>
+        </div>
+
+        <ul class="nav flex-column gap-2">
+            <li><a class="nav-link text-white" href="{{ url_for('admin.dashboard') }}"><i
+                        class="fas fa-tachometer-alt ms-2"></i>الرئيسية</a></li>
+            <li><a class="nav-link text-white" href="{{ url_for('admin.trips') }}"><i
+                        class="fas fa-plane ms-2"></i>الرحلات</a></li>
+            <li><a class="nav-link text-white" href="{{ url_for('admin.bookings') }}"><i
+                        class="fas fa-ticket-alt ms-2"></i>الحجوزات</a></li>
+            <li><a class="nav-link text-white" href="{{ url_for('admin.users') }}"><i
+                        class="fas fa-users ms-2"></i>المستخدمون</a></li>
+            <hr class="text-secondary">
+            <li><a class="nav-link text-warning" href="{{ url_for('main.index') }}"><i
+                        class="fas fa-home ms-2"></i>الموقع</a></li>
+            <li><a class="nav-link text-danger" href="{{ url_for('auth.logout') }}"><i
+                        class="fas fa-sign-out-alt ms-2"></i>خروج</a></li>
+        </ul>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main-content p-4 flex-grow-1 bg-light">
+        {% block admin_content %}{% endblock %}
+    </main>
+</div>
+{% endblock %}

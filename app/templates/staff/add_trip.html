@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}إضافة رحلة{% endblock %}
+
+{% block content %}
+<h2 class="fw-bold mb-3">إضافة رحلة جديدة</h2>
+
+<form method="post" enctype="multipart/form-data">
+    <div class="mb-2">
+        <label>عنوان الرحلة</label>
+        <input type="text" name="title" class="form-control" required>
+    </div>
+
+    <div class="mb-2">
+        <label>الوجهة</label>
+        <input type="text" name="destination" class="form-control" required>
+    </div>
+
+    <div class="mb-2">
+        <label>السعر</label>
+        <input type="number" name="price" class="form-control" required>
+    </div>
+
+    <div class="mb-2">
+        <label>عدد المقاعد</label>
+        <input type="number" name="total_seats" class="form-control" required>
+    </div>
+
+    <div class="mb-3">
+        <label>الصورة</label>
+        <input type="file" name="image" class="form-control">
+    </div>
+
+    <button class="btn btn-primary">حفظ الرحلة</button>
+</form>
+{% endblock %}

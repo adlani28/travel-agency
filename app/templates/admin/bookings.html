@@ -1,0 +1,54 @@
+{% extends "admin/base.html" %}
+
+{% block admin_content %}
+<h2 class="fw-bold mb-3">إدارة الحجوزات</h2>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>#</th>
+                <th>العميل</th>
+                <th>الرحلة</th>
+                <th>عدد الركاب</th>
+                <th>المبلغ</th>
+                <th>الحالة</th>
+                <th>التاريخ</th>
+                <th>إجراءات</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for b in bookings %}
+            <tr>
+                <td>{{ b.id }}</td>
+                <td>
+                    <a href="{{ url_for('staff.customer_detail', user_id=b.customer.id) }}"
+                        class="text-decoration-none fw-bold">
+                <td>
+                    {{ booking.customer.full_name if booking.customer else booking.customer_name }}
+                </td>
+
+                </a>
+                </td>
+                <td>{{ b.trip.title }}</td>
+                <td>{{ b.num_passengers }}</td>
+                <td>{{ b.total_price }} دج</td>
+                <td>
+                    <span
+                        class="badge bg-{{ 'warning' if b.status=='pending' else 'success' if b.status=='confirmed' else 'danger' if b.status=='rejected' else 'secondary' }}">
+                        {{ b.status }}
+                    </span>
+                </td>
+                <td>{{ b.booking_date.strftime('%Y-%m-%d') }}</td>
+                <td>
+                    <a href="{{ url_for('staff.booking_detail', booking_id=b.id) }}"
+                        class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-eye"></i>
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

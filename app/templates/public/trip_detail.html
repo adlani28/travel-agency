@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}{{ trip.title }}{% endblock %}
+
+{% block content %}
+<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm mb-4">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="{{ url_for('main.index') }}">
+            <i class="fas fa-plane-departure ms-2"></i>وكالة السفر
+        </a>
+        <div class="navbar-nav me-auto">
+            <a class="nav-link" href="{{ url_for('main.index') }}">الرئيسية</a>
+            <a class="nav-link" href="{{ url_for('main.trips') }}">الرحلات</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8">
+            {% if trip.image_url %}
+            <img src="{{ trip.image_url }}" class="img-fluid rounded shadow-sm mb-4" alt="{{ trip.title }}">
+            {% else %}
+            <div class="bg-gradient text-white d-flex align-items-center justify-content-center rounded shadow-sm mb-4"
+                style="height: 400px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <i class="fas fa-image fa-5x opacity-50"></i>
+            </div>
+            {% endif %}
+
+            <h1 class="fw-bold mb-3">{{ trip.title }}</h1>
+
+            <div class="mb-4">
+                {% if trip.trip_type == 'hajj' %}
+                <span class="badge bg-primary me-2"><i class="fas fa-kaaba ms-1"></i>حج</span>
+                {% elif trip.trip_type == 'umrah' %}
+                <span class="badge bg-info me-2"><i class="fas fa-mosque ms-1"></i>عمرة</span>
+                {% else %}
+                <span class="badge bg-warning me-2"><i class="fas fa-plane ms-1"></i>سياحة</span>
+                {% endif %}
+
+                {% if trip.hotel_rating %}
+                <span class="badge bg-warning text-dark">
+                    {% for i in range(trip.hotel_rating) %}⭐{% endfor %}
+                </span>
+                {% endif %}
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3"><i class="fas fa-info-circle ms-2"></i>تفاصيل الرحلة</h5>
+                    <p class="text-muted">{{ trip.description }}</p>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3"><i class="fas fa-list ms-2"></i>معلومات إضافية</h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <i class="fas fa-map-marker-alt text-danger ms-2"></i>
+                            <strong>الوجهة:</strong> {{ trip.destination }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <i class="fas fa-calendar text-primary ms-2"></i>
+                            <strong>تاريخ البداية:</strong> {{ trip.start_date.strftime('%Y/%m/%d') }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <i class="fas fa-calendar-check text-success ms-2"></i>
+                            <strong>تاريخ النهاية:</strong> {{ trip.end_date.strftime('%Y/%m/%d') }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <i class="fas fa-clock text-info ms-2"></i>
+                            <strong>المدة:</strong> {{ trip.duration_days }} أيام
+                        </div>
+                        {% if trip.hotel_name %}
+                        <div class="col-md-6 mb-3">
+                            <i class="fas fa-hotel text-warning ms-2"></i>
+                            <strong>الفندق:</strong> {{ trip.hotel_name }}
+                        </div>
+                        {% endif %}
+                        <div class="col-md-6 mb-3">
+                            <i class="fas fa-chair text-secondary ms-2"></i>
+                            <strong>المقاعد المتاحة:</strong> {{ trip.available_seats }} / {{ trip.total_seats }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm sticky-top" style="top: 20px;">
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <h2 class="fw-bold text-primary mb-0">{{ "{:,.0f}".format(trip.price) }} دج</h2>
+                        <small class="text-muted">للشخص الواحد</small>
+                    </div>
+
+                    {% if trip.is_available %}
+                    {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('bookings.create', trip_id=trip.id) }}"
+                        class="btn btn-primary w-100 btn-lg mb-3">
+                        <i class="fas fa-ticket-alt ms-2"></i>احجز الآن
+                    </a>
+                    {% else %}
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-primary w-100 btn-lg mb-3">
+                        <i class="fas fa-sign-in-alt ms-2"></i>سجل دخول للحجز
+                    </a>
+                    {% endif %}
+                    {% else %}
+                    <button class="btn btn-secondary w-100 btn-lg mb-3" disabled>
+                        <i class="fas fa-times-circle ms-2"></i>غير متاح
+                    </button>
+                    {% endif %}
+
+                    <div class="alert alert-info">
+                        <small>
+                            <i class="fas fa-info-circle ms-1"></i>
+                            سيتم مراجعة طلب الحجز من قبل فريقنا وسنتواصل معك قريباً
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

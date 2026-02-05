@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}من نحن - وكالة السفر{% endblock %}
+
+{% block content %}
+<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm mb-4">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="{{ url_for('main.index') }}">
+            <i class="fas fa-plane-departure ms-2"></i>وكالة السفر
+        </a>
+        <div class="navbar-nav me-auto">
+            <a class="nav-link" href="{{ url_for('main.index') }}">الرئيسية</a>
+            <a class="nav-link" href="{{ url_for('main.trips') }}">الرحلات</a>
+            <a class="nav-link active" href="{{ url_for('main.about') }}">من نحن</a>
+            <a class="nav-link" href="{{ url_for('main.contact') }}">اتصل بنا</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <h1 class="display-4 fw-bold">من نحن</h1>
+        <p class="lead text-muted">وكالتك الموثوقة للسفر والسياحة</p>
+    </div>
+
+    <div class="row mb-5">
+        <div class="col-lg-6 mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="text-center mb-3">
+                        <i class="fas fa-bullseye fa-3x text-primary"></i>
+                    </div>
+                    <h3 class="text-center fw-bold mb-3">رؤيتنا</h3>
+                    <p class="text-muted text-center">
+                        أن نكون الوكالة الرائدة في مجال السفر والسياحة والحج والعمرة،
+                        نقدم خدمات متميزة تلبي تطلعات عملائنا وتحقق رضاهم التام.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6 mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="text-center mb-3">
+                        <i class="fas fa-flag fa-3x text-success"></i>
+                    </div>
+                    <h3 class="text-center fw-bold mb-3">مهمتنا</h3>
+                    <p class="text-muted text-center">
+                        تقديم أفضل الخدمات السياحية والدينية بأسعار منافسة، مع الحفاظ
+                        على أعلى معايير الجودة والاحترافية في التعامل مع عملائنا.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-5">
+        <div class="col-md-4 text-center mb-4">
+            <div class="p-4">
+                <div class="mb-3">
+                    <i class="fas fa-award fa-4x text-warning"></i>
+                </div>
+                <h4 class="fw-bold">خبرة واسعة</h4>
+                <p class="text-muted">سنوات من الخبرة في تنظيم الرحلات السياحية والدينية</p>
+            </div>
+        </div>
+
+        <div class="col-md-4 text-center mb-4">
+            <div class="p-4">
+                <div class="mb-3">
+                    <i class="fas fa-users fa-4x text-info"></i>
+                </div>
+                <h4 class="fw-bold">فريق محترف</h4>
+                <p class="text-muted">فريق عمل مدرب ومؤهل لخدمتكم على مدار الساعة</p>
+            </div>
+        </div>
+
+        <div class="col-md-4 text-center mb-4">
+            <div class="p-4">
+                <div class="mb-3">
+                    <i class="fas fa-handshake fa-4x text-danger"></i>
+                </div>
+                <h4 class="fw-bold">ثقة العملاء</h4>
+                <p class="text-muted">آلاف العملاء الراضين عن خدماتنا المتميزة</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="text-center">
+        <a href="{{ url_for('main.trips') }}" class="btn btn-primary btn-lg">
+            <i class="fas fa-search ms-2"></i>تصفح رحلاتنا
+        </a>
+        <a href="{{ url_for('main.contact') }}" class="btn btn-outline-primary btn-lg">
+            <i class="fas fa-envelope ms-2"></i>اتصل بنا
+        </a>
+    </div>
+</div>
+{% endblock %}

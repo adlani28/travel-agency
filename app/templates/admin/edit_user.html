@@ -1,0 +1,43 @@
+{% extends "admin/base.html" %}
+
+{% block admin_content %}
+<h2 class="fw-bold mb-3">تعديل بيانات المستخدم</h2>
+
+<form method="POST" class="bg-white p-4 shadow-sm rounded" novalidate>
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label class="form-label">الاسم الكامل</label>
+            <input type="text" name="full_name" class="form-control" value="{{ user.full_name }}" required>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">رقم الهاتف</label>
+            <input type="text" name="phone" class="form-control" value="{{ user.phone }}">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">البريد الإلكتروني</label>
+            <input type="email" class="form-control" value="{{ user.email }}" disabled>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">الدور</label>
+            <select name="role" class="form-select" required>
+                <option value="customer" {% if user.role=='customer' %}selected{% endif %}>عميل</option>
+                <option value="staff" {% if user.role=='staff' %}selected{% endif %}>موظف</option>
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">كلمة مرور جديدة</label>
+            <input type="password" name="new_password" class="form-control"
+                placeholder="اتركه فارغاً إذا لم ترغب بتغييرها">
+        </div>
+        <div class="col-md-6">
+            <div class="form-check mt-4">
+                <input type="checkbox" name="is_active" class="form-check-input" id="activeCheck" {% if user.is_active
+                    %}checked{% endif %}>
+                <label class="form-check-label" for="activeCheck">نشط</label>
+            </div>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary mt-3"><i class="fas fa-save"></i> حفظ التعديلات</button>
+</form>
+{% endblock %}
